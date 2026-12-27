@@ -190,9 +190,12 @@ async function loadKeys(user) {
   $("keylist").textContent = "";
   if (!user) return;
   try {
-    const pending = JSON.parse(localStorage.getItem("pending:" + user.uid));
-    if (pending) {
-      await setDoc(doc(accountDb, "zosKeys", user.uid, "keys", pending.key), { ...pending, date: serverTimestamp() });
+    const raw = localStorage.getItem("pending:" + user.uid);
+    if (raw) {
+      // Ältere Versionen haben nur den Key als Text vorgemerkt
+      const pending = raw.startsWith("{") ? JSON.parse(raw) : { key: raw };
+      const ref = doc(accountDb, "zosKeys", user.uid, "keys", pending.key);
+      if (!(await getDoc(ref)).exists()) await setDoc(ref, { ...pending, date: serverTimestamp() });
       localStorage.removeItem("pending:" + user.uid);
     }
   } catch (e) {
