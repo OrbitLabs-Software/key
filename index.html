@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das neue Z-OS herunterladen – OrbitLabs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button type="button" id="theme" aria-label="Hell oder dunkel">◐ Design</button>
+<p id="offline" hidden>Keine Internetverbindung</p>
+<main>
+  <section class="hero">
+    <p class="brand">OrbitLabs</p>
+    <span class="badge">Jetzt neu</span>
+    <h1>Das neue<strong>Z-OS</strong></h1>
+    <p id="intro">Jetzt herunterladen. Melde dich mit deinem OrbitLabs-Account an und gib deinen Produktkey ein.</p>
+    <ol class="steps"><li>Anmelden</li><li>Key eingeben</li><li>Herunterladen</li></ol>
+    <div class="planet" aria-hidden="true"><i></i></div>
+  </section>
+  <div class="card">
+  <p id="who" hidden></p>
+  <form id="loginView" hidden>
+    <label>E-Mail<input id="email" type="email" autocomplete="email" required></label>
+    <label>Passwort<input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label class="check"><input type="checkbox" id="showpw">Passwort anzeigen</label>
+    <small id="caps" hidden>⚠ Feststelltaste ist aktiv</small>
+    <label class="check"><input type="checkbox" id="remember" checked>Angemeldet bleiben</label>
+    <label id="repeatLabel" hidden>Passwort wiederholen<input id="repeat" type="password" autocomplete="new-password" minlength="6" disabled></label>
+    <div id="strengthBox" hidden><meter id="strength" min="0" max="4" low="2" high="3" optimum="4"></meter><small id="strengthText"></small></div>
+    <button id="submit">Anmelden</button>
+    <button type="button" class="link" id="toggle">Neues Konto erstellen</button>
+    <button type="button" class="link" id="reset">Passwort vergessen</button>
+  </form>
+
+  <form id="keyView" hidden>
+    <label>Produktkey<input id="key" placeholder="ORBIT-XXXX-XXXX-XXXX" autocomplete="off" required></label>
+    <button>Key einlösen</button>
+    <small>Jeder Key funktioniert nur ein einziges Mal. Lade Z-OS danach gleich herunter.</small>
+  </form>
+
+  <section id="downloadView" hidden>
+    <p>Dein Key ist gültig.</p>
+    <a id="download" class="button" rel="noopener">⬇ Z-OS herunterladen</a>
+    <button type="button" class="link" id="receipt">Einlösebestätigung speichern</button>
+  </section>
+
+  <div id="mykeys" hidden><strong>Meine Keys</strong><ul id="keylist"></ul></div>
+  <button type="button" class="link" id="changepw" hidden>Passwort ändern</button>
+  <p id="msg" role="status">Wird geladen …</p>
+  <button type="button" class="link" id="logout" hidden>Abmelden</button>
+  </div>
+  <div class="help">
+    <details><summary>Wo finde ich meinen Produktkey?</summary><p>Du bekommst ihn von OrbitLabs. Er sieht so aus: ORBIT-XXXX-XXXX-XXXX.</p></details>
+    <details><summary>Kann ich meinen Key noch einmal verwenden?</summary><p>Nein. Jeder Key kann nur ein einziges Mal eingelöst werden.</p></details>
+    <details><summary>Ich habe mein Passwort vergessen.</summary><p>Melde dich ab, gib deine E-Mail ein und klicke auf „Passwort vergessen“.</p></details>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

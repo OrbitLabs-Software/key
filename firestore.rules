@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /keys/{key} {
+      // Lesen nur in der ersten Minute nach dem Einlösen
+      allow get: if resource.data.usedBy != ""
+        && 'usedAt' in resource.data
+        && request.time < resource.data.usedAt + duration.value(1, 'm');
+      // Einlösen genau einmal
+      allow update: if resource.data.usedBy == ""
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt'])
+        && request.resource.data.usedBy is string
+        && request.resource.data.usedBy.size() > 0
+        && request.resource.data.usedAt == request.time;
+    }
+  }
+}

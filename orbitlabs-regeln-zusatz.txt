@@ -1,0 +1,7 @@
+// In orbitlabs-12650 -> Firestore -> Regeln
+// ZUSÄTZLICH einfügen, innerhalb von: match /databases/{database}/documents { ... }
+// Bestehende Regeln nicht löschen!
+
+match /zosKeys/{uid}/keys/{key} {
+  allow read, create: if request.auth != null && request.auth.uid == uid;
+}
