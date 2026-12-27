@@ -41,6 +41,7 @@ onAuthStateChanged(auth, user => {
   $("who").textContent = user ? "Angemeldet als " + user.email : "";
   $("password").value = "";
   $("changepw").hidden = !user;
+  document.body.classList.toggle("dash", !!user);
   loadKeys(user);
   if (user && linkKey) $("key").value = linkKey;
 
@@ -122,7 +123,7 @@ $("keyView").onsubmit = e => {
     show("downloadView");
     redeemed = `Z-OS – Einlösebestätigung\nKey: ${key}\nKonto: ${auth.currentUser.email}\nDatum: ${new Date().toLocaleString("de-AT")}\n`;
     // Erst im Browser vormerken, damit das Speichern nachgeholt werden kann
-    try { localStorage.setItem("pending:" + uid, key); } catch {}
+    try { localStorage.setItem("pending:" + uid, JSON.stringify({ key, url: snap.data().url })); } catch {}try { localStorage.setItem("pending:" + uid, key); } catch {}
     await loadKeys(auth.currentUser);
   }, "Key konnte nicht geprüft werden.");
 };
@@ -189,9 +190,9 @@ async function loadKeys(user) {
   $("keylist").textContent = "";
   if (!user) return;
   try {
-    const pending = localStorage.getItem("pending:" + user.uid);
+    const pending = JSON.parse(localStorage.getItem("pending:" + user.uid));
     if (pending) {
-      await setDoc(doc(accountDb, "zosKeys", user.uid, "keys", pending), { key: pending, date: serverTimestamp() });
+      await setDoc(doc(accountDb, "zosKeys", user.uid, "keys", pending.key), { ...pending, date: serverTimestamp() });
       localStorage.removeItem("pending:" + user.uid);
     }
   } catch (e) {
@@ -201,15 +202,31 @@ async function loadKeys(user) {
     const snap = await getDocs(collection(accountDb, "zosKeys", user.uid, "keys"));
     if (auth.currentUser?.uid !== user.uid) return;
     $("keylist").textContent = "";
-    snap.forEach(d => {
-      const item = document.createElement("li");
-      const date = d.data().date?.toDate().toLocaleDateString("de-AT") ?? "";
-      item.textContent = `${d.id}  ${date}`;
-      $("keylist").append(item);
-    });
-    $("mykeys").hidden = snap.empty;
+    snap.forEach(d => $("keylist").append(entry(d.id, d.data())));
+    $("mykeys").hidden = false;
   } catch (e) {
     console.error(e);
     say("Deine gespeicherten Keys konnten nicht geladen werden. Fehlercode: " + (e.code || e.message));
   }
+}
+
+// Ein Eintrag im Dashboard: Download ohne den Key erneut einzulösen
+function entry(key, data) {
+  const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text, className: cls || "" });
+  const item = el("li", "");
+  const date = data.date?.toDate().toLocaleDateString("de-AT") ?? "";
+  item.append(el("strong", "Z-OS"), el("code", key), el("small", "Eingelöst am " + date));
+  if (data.url?.startsWith("https://")) {
+    const link = el("a", "⬇ Herunterladen", "button");
+    link.href = data.url;
+    link.rel = "noopener";
+    item.append(link);
+  } else {
+    item.append(el("small", "Für diesen Eintrag ist kein Download gespeichert."));
+  }
+  const copy = el("button", "Key kopieren", "link");
+  copy.type = "button";
+  copy.onclick = () => navigator.clipboard.writeText(key).then(() => say("Key kopiert."), () => say("Kopieren nicht möglich."));
+  item.append(copy);
+  return item;
 }
