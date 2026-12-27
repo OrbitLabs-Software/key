@@ -219,14 +219,12 @@ function entry(key, data) {
   const item = el("li", "");
   const date = data.date?.toDate().toLocaleDateString("de-AT") ?? "";
   item.append(el("strong", "Z-OS"), el("code", key), el("small", "Eingelöst am " + date));
-  if (data.url?.startsWith("https://")) {
-    const link = el("a", "⬇ Herunterladen", "button");
-    link.href = data.url;
-    link.rel = "noopener";
-    item.append(link);
-  } else {
-    item.append(el("small", "Für diesen Eintrag ist kein Download gespeichert."));
-  }
+  // Alte Einträge ohne eigenen Link führen zum neuesten GitHub-Release
+  const saved = data.url?.startsWith("https://") && !data.url.includes("example.com");
+  const link = el("a", "⬇ Neu herunterladen", "button");
+  link.href = saved ? data.url : "https://github.com/OrbitLabs-Software/key/releases/latest";
+  link.rel = "noopener";
+  item.append(link);
   const copy = el("button", "Key kopieren", "link");
   copy.type = "button";
   copy.onclick = () => navigator.clipboard.writeText(key).then(() => say("Key kopiert."), () => say("Kopieren nicht möglich."));
