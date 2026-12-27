@@ -219,6 +219,10 @@ function entry(key, data) {
   const item = el("li", "");
   const date = data.date?.toDate().toLocaleDateString("de-AT") ?? "";
   item.append(el("strong", "Z-OS"), el("code", key), el("small", "Eingelöst am " + date));
+  if (data.gesperrt) {
+    item.append(el("strong", "⛔ Gesperrt"));
+    return item;
+  }
   // Alte Einträge ohne eigenen Link führen zum neuesten GitHub-Release
   const saved = data.url?.startsWith("https://") && !data.url.includes("example.com");
   const link = el("a", "⬇ Neu herunterladen", "button");
